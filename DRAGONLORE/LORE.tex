@@ -1485,7 +1485,7 @@ Physical parameters are instead found in \bash{DRAGON/Constants.h}. Currently th
 \section{Setting Up a Problem}
 \label{sec:usage-problem}
 
-Along with \bash{Config.h}, \bash{Problem.cpp} contains the information needed to set up the problem you wish to run: both files are filled with comments explaining how to configure a particular problem. To run a problem, edit \bash{Config.h} to choose the numerical options (\Cref{sec:usage-config}) and edit \bash{Problem.cpp} to define the initial conditions (\Cref{sec:initial}), boundary conditions (\Cref{sec:boundary}). Lastly, configure \bash{DRAGONHOARD/DRAGONHOARD_Config.hpp} with your desired output settings (\Cref{ch:hoard}).
+Along with \bash{Config.h}, \bash{Problem.cpp} contains the information needed to set up the problem you wish to run: both files are filled with comments explaining how to configure a particular problem. To run a problem, edit \bash{Config.h} to choose the numerical options (\Cref{sec:usage-config}) and edit \bash{Problem.cpp} to define the initial conditions (\Cref{sec:initial}), boundary conditions (\Cref{sec:boundary}), and source terms (\Cref{ch:source}). Lastly, configure \bash{DRAGONHOARD/DRAGONHOARD_Config.hpp} with your desired output settings (\Cref{ch:hoard}).
 
 
 The \bash{Examples/} folder includes several ready-made example problems. To run one of these problems, replace \bash{Config.h}, \bash{Problem.cpp}, and (if applicable) \bash{Constants.h} with the desired example's versions of those files. 
