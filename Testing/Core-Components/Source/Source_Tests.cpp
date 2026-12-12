@@ -18,7 +18,7 @@ using namespace DRAGON_Test;
 using namespace Config;
 
 void DRAGON_Test::verify_source(bool output){
-    std::cout << "Source Term API: \n";
+    std::cout << "Source Term Integration: \n";
     std::cout << "- Swap: ";
     verify_source_swap();
     std::cout << "Passed\n";

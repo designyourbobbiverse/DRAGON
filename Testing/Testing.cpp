@@ -32,8 +32,8 @@ int main(){
     verify_ct_3D();
     std::cout << "All Constrained Transport Update Tests passed.\n\n";
     #endif
-    verify_source();
     verify_sources();
+    verify_source();
     
     verify_passive_scalars();
     

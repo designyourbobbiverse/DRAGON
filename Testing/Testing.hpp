@@ -333,7 +333,6 @@ void verify_source_force();
 void verify_source_force_rest();
 void verify_source_mass();
 void verify_source_mass_overrides();
-void verify_source_mass_sink();
 void verify_source_uniform_gravity();
 
 

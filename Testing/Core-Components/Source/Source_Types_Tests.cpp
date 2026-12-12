@@ -12,13 +12,14 @@
 
 #include "Config.h"
 #include <cstdlib>  //For rand()
+#include "Constants.h" //For _gamma
 #include <iostream> //For std::cout
 
 using namespace DRAGON_Test;
 using namespace Config;
 
 void DRAGON_Test::verify_sources(bool output){
-    std::cout << "Built In Source Terms: \n";
+    std::cout << "Source Terms: \n";
     std::cout << "- Energy Base: ";
     verify_source_energy();
     std::cout << "Passed\n";
@@ -28,23 +29,13 @@ void DRAGON_Test::verify_sources(bool output){
     std::cout << "Passed\n";
     std::cout << "- Mass Base: ";
     verify_source_mass();
-    verify_source_mass_sink();
     verify_source_mass_overrides();
     std::cout << "Passed\n";
     std::cout << "- Uniform Gravity: ";
     verify_source_uniform_gravity();
     std::cout << "Passed\n";
-    std::cout << "All Built in Sources Passed.\n\n";
+    std::cout << "All Source Term Tests Passed.\n\n";
 }
-
-
-//MARK: Source Swap
-
-void DRAGON_Test::verify_source_swap(){
-    
-}
-
-
 
 
 //MARK: Energy Sources
@@ -115,18 +106,81 @@ void DRAGON_Test::verify_source_force_rest(){
 }
 
 //MARK: Mass Sources
+class TestSrc_Mass: public Source::MassSource {
+public:
+    double rho;
+    double density(const PrimitiveState& w) const override {  return rho; }
+};
 void DRAGON_Test::verify_source_mass(){
-    
+    TestSrc_Mass s;
+    PrimitiveState w;
+    for(int i=0; i<100; i++){
+        w.rho = (rand()%2000001)*1e-3 - 1e3;
+        w.p = (rand()%2000001)*1e-3 - 1e3;
+        w.v = {(rand()%2000001)*1e-3 - 1e3,(rand()%2000001)*1e-3 - 1e3,(rand()%2000001)*1e-3 - 1e3};
+        double E = (w.p/((_gamma-1)*w.rho) + w.v*w.v/2);
+        #ifdef MHD
+        w.B = {0,0,0};
+        #endif
+        
+        s.rho = (rand()%2000001)*1e-3 - 1e3;
+        auto S = s.source_density(w);
+        assert(S.rho == s.rho);
+        expect_close(S.mom, s.rho * w.v);
+        assert(approx(S.E, s.rho * E));
+        //Sign Check
+        if (s.rho<0) { assert(S.E <= 0); } else { assert(S.E >= 0); }
+        
+        //MHD Independence
+        #ifdef MHD
+        assert(S.B.x == 0 && S.B.y == 0 && S.B.z == 0);
+        //Nonzero B gives identical result
+        w.B = {(rand()%2000001)*1e-3 - 1e3,(rand()%2000001)*1e-3 - 1e3,(rand()%2000001)*1e-3 - 1e3};
+        auto S2 = s.source_density(w);
+        expect_close(S, S2);
+        #endif
+    }
 }
+class TestSrc_Mass_Overrides: public TestSrc_Mass {
+public:
+    vec3 v;
+    vec3 velocity(const PrimitiveState& w) const override { return v; }
+    double E;
+    double thermal_energy(const PrimitiveState& w) const override { return E; }
+};
 void DRAGON_Test::verify_source_mass_overrides(){
-    
+    TestSrc_Mass_Overrides s;
+    PrimitiveState w;
+    for(int i=0; i<100; i++){
+        w.rho = (rand()%2000001)*1e-3 - 1e3;
+        w.p = (rand()%2000001)*1e-3 - 1e3;
+        w.v = {(rand()%2000001)*1e-3 - 1e3,(rand()%2000001)*1e-3 - 1e3,(rand()%2000001)*1e-3 - 1e3};
+        #ifdef MHD
+        w.B = {0,0,0};
+        #endif
+        
+        s.rho = (rand()%2000001)*1e-3 - 1e3;
+        s.v = {(rand()%2000001)*1e-3 - 1e3,(rand()%2000001)*1e-3 - 1e3,(rand()%2000001)*1e-3 - 1e3};
+        s.E = (rand()%1000001)*1e-3;
+
+        auto S = s.source_density(w);
+        
+        assert(S.rho == s.rho);
+        expect_close(S.mom, s.rho * s.v);
+        assert(approx(S.E, s.rho * (s.E + s.v*s.v/2) ));
+        //Sign Check
+        if (s.rho<0) { assert(S.E <= 0); } else { assert(S.E >= 0); }
+        
+        //MHD Independence
+        #ifdef MHD
+        assert(S.B.x == 0 && S.B.y == 0 && S.B.z == 0);
+        //Nonzero B gives identical result
+        w.B = {(rand()%2000001)*1e-3 - 1e3,(rand()%2000001)*1e-3 - 1e3,(rand()%2000001)*1e-3 - 1e3};
+        auto S2 = s.source_density(w);
+        expect_close(S, S2);
+        #endif
+    }
 }
-void DRAGON_Test::verify_source_mass_sink(){
-    
-}
-
-
-
 
 
 //MARK: Uniform Gravity
