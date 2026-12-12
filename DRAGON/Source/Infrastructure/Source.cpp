@@ -8,9 +8,10 @@
 #include "Source.hpp"
 #include "Grid.hpp" //Grid::source_step
 
-
 #include "Config.h"     //For integration scheme
 #include "Constants.h"  //For gamma
+#include <stdexcept>    //For error handling
+#include <format>       //For error message formatting
 
 using namespace DRAGON;
 using namespace Source;
@@ -54,6 +55,8 @@ void SourceTerm::advance(Grid1D& w, double dt) const {
     const int nx = w.getSize();
     for(int i=0; i<nx; i++){
         w[i] += integrate(dt, w[i]);
+        if (!w[i].isPhysical()) throw std::runtime_error(std::format("Unphysical state would be produced at ({})",i));
+
     }
 }
 void SourceTerm::advance(Grid2D& w, double dt) const {
@@ -61,6 +64,7 @@ void SourceTerm::advance(Grid2D& w, double dt) const {
      for(int i=0; i<nx; i++){
          for(int j=0; j<ny; j++){
              w[i,j] +=  integrate(dt, w[i,j]);
+             if (!w[i,j].isPhysical()) throw std::runtime_error(std::format("Unphysical state would be produced at ({},{})",i,j));
          }
      }
  }
@@ -70,6 +74,7 @@ void SourceTerm::advance(Grid3D& w, double dt) const {
          for(int j=0; j<ny; j++){
              for(int k=0; k<nz; k++){
                  w[i,j,k] +=  integrate(dt, w[i,j,k]);
+                 if (!w[i,j,k].isPhysical()) throw std::runtime_error(std::format("Unphysical state would be produced at ({},{},{})",i,j,k));
              }
          }
      }
