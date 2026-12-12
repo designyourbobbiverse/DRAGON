@@ -15,6 +15,7 @@
 
 namespace DRAGON::Source{
 
+//Uniform Gravity g
 class UniformGravity: public MomentumSource {
 public:
     vec3 g; //Acceleration due to gravity
@@ -22,6 +23,16 @@ public:
     UniformGravity(double gx, double gy, double gz): g({gx, gy, gz}) {}
 
     vec3 force(const PrimitiveState& w) const override;
+};
+
+//Provides a cooling term  -rho^2 * lambda0 * (T/T0)^alpha
+class PowerCooling: public EnergySource {
+public:
+    double lambda0, alpha; //Coefficient, Exponent
+    double T0; //Reference Temperature, in computational units (k=1)
+        
+    PowerCooling(double lambda_, double alpha_, double T_): lambda0(lambda_), alpha(alpha_), T0(T_) {}
+    double energy(const PrimitiveState& w) const override;
 };
 
 }

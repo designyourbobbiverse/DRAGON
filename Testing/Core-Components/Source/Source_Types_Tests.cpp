@@ -9,11 +9,12 @@
 #include "Source/Source.hpp"
 #include "Source/Sources.hpp"
 
-
 #include "Config.h"
 #include <cstdlib>  //For rand()
-#include "Constants.h" //For _gamma
 #include <iostream> //For std::cout
+
+#include "Constants.h"  //For _gamma
+#include <cmath>        //For pow
 
 using namespace DRAGON_Test;
 using namespace Config;
@@ -33,6 +34,9 @@ void DRAGON_Test::verify_sources(bool output){
     std::cout << "Passed\n";
     std::cout << "- Uniform Gravity: ";
     verify_source_uniform_gravity();
+    std::cout << "Passed\n";
+    std::cout << "- Power-Law Cooling: ";
+    verify_source_power_cool();
     std::cout << "Passed\n";
     std::cout << "All Source Term Tests Passed.\n\n";
 }
@@ -220,5 +224,42 @@ void DRAGON_Test::verify_source_uniform_gravity(){
         #ifdef MHD
         assert(S.B.x == 0 && S.B.y == 0 && S.B.z == 0);
         #endif
+    }
+}
+
+//MARK: Power Law Cooling
+void DRAGON_Test::verify_source_power_cool(){
+    PrimitiveState w;
+    for(int i=0; i<100; i++){
+        double lambda0 = (rand()%1000001)*1e-3 - 1e3;
+        double T0 = (rand()%1000001)*1e-3;
+        double alpha = (rand()%2001)*0.01 - 10;
+
+        auto s = Source::PowerCooling(lambda0, alpha, T0);
+        
+        
+        for(int j=0; j<10; j++){
+            w.rho = (rand()%1000001)*1e-3;
+            w.v = {(rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3};
+            w.p = (rand()%1000001)*1e-3;
+            #ifdef MHD
+            w.B = {(rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3};
+            #endif
+            double expected = - w.rho*w.rho * lambda0 * std::pow((w.p / w.rho)/T0, alpha);
+
+            auto S = s.source_density(w);
+            assert(approx(S.E,expected));
+            
+            //Energy Only
+            assert(S.rho == 0);
+            assert(S.mom.x == 0 && S.mom.y == 0 && S.mom.z == 0);
+            //MHD Independence
+            #ifdef MHD
+            assert(S.B.x == 0 && S.B.y == 0 && S.B.z == 0);
+            w.B = {0,0,0};
+            auto S2 = s.source_density(w);
+            expect_close(S, S2);
+            #endif
+        }
     }
 }
