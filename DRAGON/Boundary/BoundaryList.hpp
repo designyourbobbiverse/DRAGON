@@ -14,6 +14,8 @@
 #include <concepts> //std::derived_from
 #include <type_traits> //std::decay_t
 
+#include <stdexcept> //For error handling (if user tries to append a list to itself)
+
 namespace DRAGON::Boundary {
 template<class T> concept BoundaryElement = //Can't put lists inside of lists (this keeps everything well-defined)
     !std::derived_from<std::decay_t<T>, BoundaryList> && std::derived_from<std::decay_t<T>, GhostFill>;
@@ -32,7 +34,10 @@ public:
     
     BoundaryList(const BoundaryList&) = delete; //No copying
     BoundaryList(BoundaryList&&) noexcept = default;
-    BoundaryList& operator=(BoundaryList&&) noexcept = default;
+    BoundaryList& operator=(BoundaryList&& b) noexcept {
+        if (this != &b) boundaries = std::move(b.boundaries);
+        return *this;
+    }
     template<BoundaryElement B> BoundaryList& operator=(B&& b){
         clear();
         append(std::forward<B>(b));
@@ -49,6 +54,7 @@ public:
     }
     //Add (explicit) elements from another list to the end of the list
     inline void append(BoundaryList&& bs){
+        if(this == &bs) throw std::logic_error("Cannot add a list to itself");
         for (auto& b : bs.boundaries)  boundaries.push_back(std::move(b));
         bs.boundaries.clear();
         stale = true;//Require recalculation of implied outflow
@@ -63,6 +69,7 @@ public:
     }
     //Add (explicit) elements from another list to the beginning of this list (but after any implicit outflow)
     inline void prepend(BoundaryList&& bs){
+        if(this == &bs) throw std::logic_error("Cannot add a list to itself");
         bs.append(std::move(*this));
         boundaries = std::move(bs.boundaries);
         stale = true;//Require recalculation of implied outflow

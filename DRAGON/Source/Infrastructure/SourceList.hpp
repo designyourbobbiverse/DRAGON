@@ -14,6 +14,8 @@
 #include <concepts> //std::derived_from
 #include <type_traits> //std::decay_t
 
+#include <stdexcept> //For error handling (if user tries to append a list to itself)
+
 namespace DRAGON::Source {
 class SourceList;
 template<class S> concept SourceType = std::derived_from<std::decay_t<S>, SourceTerm> && !std::derived_from<std::decay_t<S>, SourceList>;
@@ -42,7 +44,10 @@ public:
     
     SourceList(const SourceList&) = delete; //No copying
     SourceList(SourceList&&) noexcept = default;
-    SourceList& operator=(SourceList&&) noexcept = default;
+    SourceList& operator=(SourceList&& s) noexcept {
+        if (this != &s) sources = std::move(s.sources);
+        return *this;
+    }
     template<SourceType S> SourceList& operator=(S&& s){
         clear();
         append(std::forward<S>(s));
@@ -60,6 +65,7 @@ public:
     }
     //Move elements from another list to the end of this list
     inline void append(SourceList&& ss){
+        if(this == &ss) throw std::logic_error("Cannot add a list to itself");
         for (auto& s : ss.sources)  sources.push_back(std::move(s));
         ss.clear();
     }
@@ -72,6 +78,7 @@ public:
     }
     //Move elements from another list to the beginning of this list
     inline void prepend(SourceList&& ss){
+        if(this == &ss) throw std::logic_error("Cannot add a list to itself");
         ss.append(std::move(*this));
         sources = std::move(ss.sources);
     }
@@ -109,7 +116,6 @@ public:
                     if ((*it)->isStiff()) S += (*it)->source_density(w);
                 }
                 break;
-            default: throw std::logic_error("")
             }
             return S;
         }
