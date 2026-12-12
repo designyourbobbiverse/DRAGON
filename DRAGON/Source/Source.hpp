@@ -111,7 +111,7 @@ public:
 class EnergySource: public SourceTerm{
 public:
     virtual double energy(const PrimitiveState& w) const = 0; //Provide the source term fro the E component
-    ConservativeState source_density(const PrimitiveState& w) const override;
+    virtual ConservativeState source_density(const PrimitiveState& w) const override;
 };
 
 

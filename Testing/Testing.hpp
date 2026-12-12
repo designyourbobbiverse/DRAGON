@@ -318,6 +318,26 @@ void verify_passive_scalar_dir_1D();
 void verify_passive_scalar_dir_2D();
 void verify_passive_scalar_dir_3D();
 
+//MARK: Source Terms
+void verify_source(bool output = true);
+void verify_source_energy();
+void verify_source_force();
+void verify_source_force_rest();
+void verify_source_mass();
+void verify_source_mass_overrides();
+void verify_source_mass_sink();
+void verify_source_swap();
+
+
+
+
+//MARK: Provided Source Terms
+void verify_sources(bool output = true);
+void verify_source_uniform_gravity();
+
+
+
+
 //MARK: DRAGONHOARD
 void verify_HOARD(bool output = true);
 void verify_IO1D();

@@ -84,7 +84,7 @@ void SourceTerm::advance(Grid3D& w, double dt) const {
 
 //MARK: Integration
 ConservativeState SourceTerm::integrate(double dt, const PrimitiveState& w0) const {
-    #if SRC_SPLIT_INTEGRATION == CHOOSE_RUNTIME
+    #if SRC_SPLIT_INTEGRATION == CHOOSE_RUNTIME || defined(TESTMODE)
     switch (Config::src_integration_choice) {
     case RK2: return rk2(dt, w0);
     case RK4: return rk4(dt, w0);
