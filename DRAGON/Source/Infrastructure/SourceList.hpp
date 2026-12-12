@@ -29,9 +29,9 @@ class SourceList : public SourceTerm {
 private:
     std::vector<std::unique_ptr<SourceTerm>>  sources;
 public:
-    ConservativeState source_density(const PrimitiveState &w, double t=0) const override {
+    ConservativeState source_density(const PrimitiveState &w) const override {
         ConservativeState S{};
-        for(auto& s: sources) S += s->source_density(w,t);
+        for(auto& s: sources) S += s->source_density(w);
         return S;
     }
     
@@ -91,42 +91,43 @@ public:
         
         bool isStiff() const override { return phase != nonstiff; }
         
-        ConservativeState source_density(const PrimitiveState &w, double t=0) const override {
+        ConservativeState source_density(const PrimitiveState &w) const override {
             ConservativeState S{};
             switch (phase) {
             case nonstiff:
                 for (auto &s : *sources){
-                    if (!s->isStiff()) S += s->source_density(w,t);
+                    if (!s->isStiff()) S += s->source_density(w);
                 }
                 break;
             case stiff_forward:
                 for (auto it = sources->begin(); it != sources->end(); ++it) {
-                    if ((*it)->isStiff()) S += (*it)->source_density(w,t);
+                    if ((*it)->isStiff()) S += (*it)->source_density(w);
                 }
                 break;
             case stiff_reverse:
                 for (auto it = sources->rbegin(); it != sources->rend(); ++it) {
-                    if ((*it)->isStiff()) S += (*it)->source_density(w,t);
+                    if ((*it)->isStiff()) S += (*it)->source_density(w);
                 }
                 break;
+            default: throw std::logic_error("")
             }
             return S;
         }
         
-        ConservativeState integrate(double dt, const PrimitiveState& w0, double t0) const override {
+        ConservativeState integrate(double dt, const PrimitiveState& w0) const override {
             switch (phase) {
-            case nonstiff: return SourceTerm::integrate(dt, w0, t0);
+            case nonstiff: return SourceTerm::integrate(dt, w0);
             case stiff_forward: {
                 const ConservativeState U0(w0); ConservativeState dU{};
                 for (auto it = sources->begin(); it != sources->end(); ++it) {
-                    if ((*it)->isStiff()) dU += (*it)->integrate(dt, U0 + dU, t0);
+                    if ((*it)->isStiff()) dU += (*it)->integrate(dt, U0 + dU);
                 }
                 return dU;
             }
             case stiff_reverse: {
                 const ConservativeState U0(w0); ConservativeState dU{};
                 for (auto it = sources->rbegin(); it != sources->rend(); ++it) {
-                    if ((*it)->isStiff()) dU += (*it)->integrate(dt, U0 + dU, t0);
+                    if ((*it)->isStiff()) dU += (*it)->integrate(dt, U0 + dU);
                 }
                 return dU;
             }

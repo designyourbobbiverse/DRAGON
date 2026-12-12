@@ -25,14 +25,14 @@ namespace DRAGON::Source{
 class SourceTerm{
 public:
     //This function should return the source terms (in conservative form)
-    virtual ConservativeState source_density(const PrimitiveState& w, double t=0) const = 0;
+    virtual ConservativeState source_density(const PrimitiveState& w) const = 0;
     
     //Integrate the source term ODE over dt, starting from initial (w0, t0)
     //Default implementation chooses RK2 vs RK4 based on Config.h
     //Override to provide manual implicit integration stiff sources
-    virtual ConservativeState integrate(double dt, const PrimitiveState& w0, double t0=0) const ;
-    ConservativeState rk2(double dt, const PrimitiveState& w0, double t0=0) const ;
-    ConservativeState rk4(double dt, const PrimitiveState& w0, double t0=0) const ;
+    virtual ConservativeState integrate(double dt, const PrimitiveState& w0) const ;
+    ConservativeState rk2(double dt, const PrimitiveState& w0) const ;
+    ConservativeState rk4(double dt, const PrimitiveState& w0) const ;
     
     //Sweep integration over grid
     void advance(Grid& grid, double dt) const ;
@@ -76,7 +76,7 @@ private:
     AxisPair axs = ID;
 public:
     SourceSwap(const SourceTerm* s, const AxisPair a): src(s), axs(a) {}
-    ConservativeState source_density(const PrimitiveState &w, double t=0) const override;
+    ConservativeState source_density(const PrimitiveState &w) const override;
 };
 
 
@@ -94,24 +94,24 @@ public:
 //Assumes the injected mass is comoving and in thermal equilibrium with the fluid
 class MassSource: public SourceTerm{
 public:
-    virtual double density(const PrimitiveState& w, double t)  const = 0; //Provide the source term for the rho component
-    virtual vec3 velocity(const PrimitiveState& w, double t) const ; //Override this if the source isn't comoving with the fluid
-    virtual double thermal_energy(const PrimitiveState& w, double t) const ; //Override this if the source isn't in thermal equilibrium with the fluid
-    virtual ConservativeState source_density(const PrimitiveState& w, double t=0) const override;
+    virtual double density(const PrimitiveState& w)  const = 0; //Provide the source term for the rho component
+    virtual vec3 velocity(const PrimitiveState& w) const ; //Override this if the source isn't comoving with the fluid
+    virtual double thermal_energy(const PrimitiveState& w) const ; //Override this if the source isn't in thermal equilibrium with the fluid
+    virtual ConservativeState source_density(const PrimitiveState& w) const override;
 };
 
 //Momentum Sources for net forces
 //Provide the force vector, energy term f*v will be added automatically
 class MomentumSource: public SourceTerm{
 public:
-    virtual vec3 force(const PrimitiveState& w, double t) const  = 0; //Provide the source term for the rho*v component
-    virtual ConservativeState source_density(const PrimitiveState& w, double t=0) const override;
+    virtual vec3 force(const PrimitiveState& w) const  = 0; //Provide the source term for the rho*v component
+    virtual ConservativeState source_density(const PrimitiveState& w) const override;
 };
 //Energy Sources for adding (or removing) energy via isotropic transfer
 class EnergySource: public SourceTerm{
 public:
-    virtual double energy(const PrimitiveState& w, double t) const = 0; //Provide the source term fro the E component
-    ConservativeState source_density(const PrimitiveState& w, double t=0) const override;
+    virtual double energy(const PrimitiveState& w) const = 0; //Provide the source term fro the E component
+    ConservativeState source_density(const PrimitiveState& w) const override;
 };
 
 

@@ -21,7 +21,7 @@ public:
     UniformGravity(vec3 g_): g(g_) {}
     UniformGravity(double gx, double gy, double gz): g({gx, gy, gz}) {}
 
-    vec3 force(const PrimitiveState& w, double t) const override;
+    vec3 force(const PrimitiveState& w) const override;
 };
 
 }

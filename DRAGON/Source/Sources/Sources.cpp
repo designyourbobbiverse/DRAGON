@@ -11,6 +11,6 @@ using namespace DRAGON;
 using namespace DRAGON::Source;
 
 
-vec3 UniformGravity::force(const PrimitiveState& w, double t) const {
+vec3 UniformGravity::force(const PrimitiveState& w) const {
     return w.rho * g;
 }
