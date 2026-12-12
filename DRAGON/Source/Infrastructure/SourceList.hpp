@@ -160,7 +160,7 @@ template<DRAGON::Source::SourceType B> DRAGON::Source::SourceList& operator+=(DR
     return lhs;
 }
 template<DRAGON::Source::SourceType B> DRAGON::Source::SourceList operator+(DRAGON::Source::SourceList lhs, B&& rhs){
-    lhs += rhs;
+    lhs += std::forward<B>(rhs);
     return lhs;
 }
 template<DRAGON::Source::SourceType A> DRAGON::Source::SourceList operator+(A&& lhs, DRAGON::Source::SourceList rhs){

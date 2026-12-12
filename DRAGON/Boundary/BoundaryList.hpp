@@ -127,7 +127,10 @@ template<DRAGON::Boundary::BoundaryElement A> DRAGON::Boundary::BoundaryList ope
     rhs.prepend(std::forward<A>(lhs));
     return rhs;
 }
-template<DRAGON::Boundary::BoundaryElement B> DRAGON::Boundary::BoundaryList operator+(DRAGON::Boundary::BoundaryList lhs, B&& rhs){ lhs += rhs; return lhs; }
+template<DRAGON::Boundary::BoundaryElement B> DRAGON::Boundary::BoundaryList operator+(DRAGON::Boundary::BoundaryList lhs, B&& rhs){
+    lhs += std::forward<B>(rhs);
+    return lhs;
+}
 
 inline DRAGON::Boundary::BoundaryList& operator+=(DRAGON::Boundary::BoundaryList& lhs, DRAGON::Boundary::BoundaryList rhs){
     lhs.append(std::move(rhs));
