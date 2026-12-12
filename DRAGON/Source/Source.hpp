@@ -64,6 +64,27 @@ class SourceList; //See SourceList.hpp
 //List = Element
 
 
+//MARK: SourceSwap
+//Used when passing a SourceTerm to an API which is blindly working in swapped coordinates (eg MUSCL for Y/Z interface states)
+//Instead of giving the API your raw source object, you wrap it in a SourceSwap
+//source_density will handle swapping to the global coordinate system, and then back to the caller's swapped system
+class SourceSwap: public SourceTerm {
+public:
+    typedef enum { ID, XY, XZ, YZ } AxisPair;
+private:
+    const SourceTerm*  src;
+    AxisPair axs = ID;
+public:
+    SourceSwap(const SourceTerm* s, const AxisPair a): src(s), axs(a) {}
+    ConservativeState source_density(const PrimitiveState &w, double t=0) const override;
+};
+
+
+
+
+
+
+
 //MARK: Source Types
 //These are intermediate-parent classes.
 //Subclass these to add a source term to one conservative component without needing to manually compute the derived components (e.g. provide force f and the work f*v will be computed for you).
@@ -100,6 +121,6 @@ public:
 
 //Keep the implmentation of SourceList in a separate file
 #define SOURCE_LIST_HPP
-#include "SourceList.hpp"
+#include "Source/Infrastructure/SourceList.hpp"
 
 #endif

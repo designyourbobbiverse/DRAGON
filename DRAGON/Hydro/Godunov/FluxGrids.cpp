@@ -160,7 +160,8 @@ void Godunov::computeHalfStates_X(FluidArray2D& _L, const Grid2D& _W,  FluidArra
 void Godunov::computeHalfStates_Y(FluidArray2D& _L, const Grid2D& _W,  FluidArray2D& _R, double dt){
     const double dt_dx = dt/_W.dx, dt_dy = dt/_W.dy;//Compute once
     const int nx = _W.getSizeX(), ny = _W.getSizeY(), g = _W.getGhosts();
-    const auto sources = _W.sources.sublist(Source::SplitPhase::nonstiff);
+    const auto src = _W.sources.sublist(Source::SplitPhase::nonstiff);
+    const Source::SourceSwap sources(&src, Source::SourceSwap::XY);
 
     #ifdef MHD
     const MagneticArray2D& B = _W._B();
@@ -225,7 +226,8 @@ void Godunov::computeHalfStates_X(FluidArray3D& _L, const Grid3D& _W, FluidArray
 void Godunov::computeHalfStates_Y(FluidArray3D& _L, const Grid3D& _W, FluidArray3D& _R, double dt){
     const double dt_dx = dt/_W.dx, dt_dy = dt/_W.dy, dt_dz = dt/_W.dz;//Compute once
     const int nx = _W.getSizeX(), ny = _W.getSizeY(),nz = _W.getSizeZ(), g = _W.getGhosts();
-    const auto sources = _W.sources.sublist(Source::SplitPhase::nonstiff);
+    const auto src = _W.sources.sublist(Source::SplitPhase::nonstiff);
+    const Source::SourceSwap sources(&src, Source::SourceSwap::XY);
 
     #ifdef MHD
     const MagneticArray3D& B = _W._B();
@@ -261,7 +263,8 @@ void Godunov::computeHalfStates_Y(FluidArray3D& _L, const Grid3D& _W, FluidArray
 void Godunov::computeHalfStates_Z(FluidArray3D& _L, const Grid3D& _W, FluidArray3D& _R, double dt){
     const double dt_dx = dt/_W.dx, dt_dy = dt/_W.dy, dt_dz = dt/_W.dz;//Compute once
     const int nx = _W.getSizeX(), ny = _W.getSizeY(),nz = _W.getSizeZ(), g = _W.getGhosts();
-    const auto sources = _W.sources.sublist(Source::SplitPhase::nonstiff);
+    const auto src = _W.sources.sublist(Source::SplitPhase::nonstiff);
+    const Source::SourceSwap sources(&src, Source::SourceSwap::XZ);
 
     #ifdef MHD
     const MagneticArray3D& B = _W._B();

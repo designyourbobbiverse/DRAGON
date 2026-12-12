@@ -15,6 +15,16 @@
 using namespace DRAGON;
 using namespace Source;
 
+//MARK: Axis Swaps
+ConservativeState SourceSwap::source_density(const PrimitiveState &w, double t) const {
+    switch(axs){
+    case XY: return src->source_density(w.swappedXY(),t).swappedXY();
+    case XZ: return src->source_density(w.swappedXZ(),t).swappedXZ();
+    case YZ: return src->source_density(w.swappedYZ(),t).swappedYZ();
+    default: return src->source_density(w,t);
+    }
+}
+
 
 //MARK: Grid Sweep
 void Grid::source_step(double dt, SplitPhase phase){

@@ -117,18 +117,18 @@ public:
             switch (phase) {
             case nonstiff: return SourceTerm::integrate(dt, w0, t0);
             case stiff_forward: {
-                ConservativeState U(w0);
+                const ConservativeState U0(w0); ConservativeState dU{};
                 for (auto it = sources->begin(); it != sources->end(); ++it) {
-                    if ((*it)->isStiff()) U += (*it)->integrate(dt, U, t0);
+                    if ((*it)->isStiff()) dU += (*it)->integrate(dt, U0 + dU, t0);
                 }
-                return U;
+                return dU;
             }
             case stiff_reverse: {
-                ConservativeState U(w0);
+                const ConservativeState U0(w0); ConservativeState dU{};
                 for (auto it = sources->rbegin(); it != sources->rend(); ++it) {
-                    if ((*it)->isStiff()) U += (*it)->integrate(dt, U, t0);
+                    if ((*it)->isStiff()) dU += (*it)->integrate(dt, U0 + dU, t0);
                 }
-                return U;
+                return dU;
             }
             }
         }
