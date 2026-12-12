@@ -20,7 +20,10 @@ using namespace Config;
 void DRAGON_Test::verify_source(bool output){
     std::cout << "Source Term Integration: \n";
     std::cout << "- Swap: ";
-    verify_source_swap();
+    verify_source_swap_ID();
+    verify_source_swap_XY();
+    verify_source_swap_XZ();
+    verify_source_swap_YZ();
     std::cout << "Passed\n";
     std::cout << "All Source Tests Passed.\n\n";
 
@@ -28,8 +31,56 @@ void DRAGON_Test::verify_source(bool output){
 
 
 //MARK: Source Swap
-void DRAGON_Test::verify_source_swap(){
+class vmap: public Source::EnergySource {
+    double energy(const PrimitiveState &w) const override { return w.v.x*100 + w.v.y*10 + w.v.z; }
+};
+void DRAGON_Test::verify_source_swap_ID(){
+    PrimitiveState w;
     
+    for(int i=0; i<100; i++){
+        w.rho = (rand()%2000001)*1e-3;
+        w.v = {(rand()%2000001)*1e-3 - 1e3,(rand()%2000001)*1e-3 - 1e3,(rand()%2000001)*1e-3 - 1e3};
+        
+        Source::UniformGravity g((rand()%2000001)*1e-3 - 1e3,(rand()%2000001)*1e-3 - 1e3,(rand()%2000001)*1e-3 - 1e3);
+        Source::SourceSwap sg(&g, Source::SourceSwap::ID);
+        expect_close(g.source_density(w), sg.source_density(w));
+        
+        vmap v;
+        Source::SourceSwap sv(&v, Source::SourceSwap::ID);
+        expect_close(sv.source_density(w), v.source_density(w));
+    }
 }
-
+void DRAGON_Test::verify_source_swap_XY(){
+    PrimitiveState w = make_state(1, 20, 30, 40, 5);
+    //Input Swap
+    vmap v;
+    Source::SourceSwap sv(&v, Source::SourceSwap::XY);
+    assert(sv.source_density(w).E == 3240);
+    //Output Swap
+    Source::UniformGravity g(1,2,3);
+    Source::SourceSwap sg(&g, Source::SourceSwap::XY);
+    expect_close(sg.source_density(w).mom, g.source_density(w).mom.swappedXY());
+}
+void DRAGON_Test::verify_source_swap_XZ(){
+    PrimitiveState w = make_state(1, 20, 30, 40, 5);
+    //Input Swap
+    vmap v;
+    Source::SourceSwap sv(&v, Source::SourceSwap::XZ);
+    assert(sv.source_density(w).E == 4320);
+    //Output Swap
+    Source::UniformGravity g(1,2,3);
+    Source::SourceSwap sg(&g, Source::SourceSwap::XZ);
+    expect_close(sg.source_density(w).mom, g.source_density(w).mom.swappedXZ());
+}
+void DRAGON_Test::verify_source_swap_YZ(){
+    PrimitiveState w = make_state(1, 20, 30, 40, 5);
+    //Input Swap
+    vmap v;
+    Source::SourceSwap sv(&v, Source::SourceSwap::YZ);
+    assert(sv.source_density(w).E == 2430);
+    //Output Swap
+    Source::UniformGravity g(1,2,3);
+    Source::SourceSwap sg(&g, Source::SourceSwap::YZ);
+    expect_close(sg.source_density(w).mom, g.source_density(w).mom.swappedYZ());
+}
 

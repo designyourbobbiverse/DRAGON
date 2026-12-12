@@ -320,8 +320,11 @@ void verify_passive_scalar_dir_3D();
 
 //MARK: Source Terms
 void verify_source(bool output = true);
-
-void verify_source_swap();
+//Swaps
+void verify_source_swap_ID();
+void verify_source_swap_XY();
+void verify_source_swap_XZ();
+void verify_source_swap_YZ();
 
 
 
