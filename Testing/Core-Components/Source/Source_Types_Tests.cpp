@@ -1,6 +1,6 @@
 //
 //  Source_Tests.cpp
-//  DRAGON/Testing/Core-Components
+//  DRAGON/Testing/Core-Components/Source
 //
 //  Created by Bobbie Markwick on 12/12/2026.
 //
@@ -17,30 +17,24 @@
 using namespace DRAGON_Test;
 using namespace Config;
 
-void DRAGON_Test::verify_source(bool output){
-    std::cout << "Source Terms: \n";
-    std::cout << "- Energy Source: ";
+void DRAGON_Test::verify_sources(bool output){
+    std::cout << "Built In Source Terms: \n";
+    std::cout << "- Energy Base: ";
     verify_source_energy();
     std::cout << "Passed\n";
-    std::cout << "- Momentum Source: ";
+    std::cout << "- Force Base: ";
     verify_source_force();
     verify_source_force_rest();
     std::cout << "Passed\n";
-    std::cout << "- Mass Source: ";
+    std::cout << "- Mass Base: ";
     verify_source_mass();
     verify_source_mass_sink();
     verify_source_mass_overrides();
     std::cout << "Passed\n";
-    std::cout << "All Source Tests Passed.\n\n";
-
-}
-void DRAGON_Test::verify_sources(bool output){
-    std::cout << "Built In Source Terms: \n";
     std::cout << "- Uniform Gravity: ";
     verify_source_uniform_gravity();
     std::cout << "Passed\n";
     std::cout << "All Built in Sources Passed.\n\n";
-
 }
 
 
@@ -135,7 +129,7 @@ void DRAGON_Test::verify_source_mass_sink(){
 
 
 
-//MARK: Built in Source Types
+//MARK: Uniform Gravity
 void DRAGON_Test::verify_source_uniform_gravity(){
     PrimitiveState w;
     for(int i=0; i<100; i++){
