@@ -330,10 +330,12 @@ void verify_source_rk2_const();
 void verify_source_rk2_zero();
 void verify_source_rk2_gravity();
 void verify_source_rk2_mass_inject();
+void verify_source_rk2_drag();
 void verify_source_rk4_const();
 void verify_source_rk4_zero();
 void verify_source_rk4_gravity();
 void verify_source_rk4_mass_inject();
+void verify_source_rk4_drag();
 
 
 //MARK: Provided Source Terms

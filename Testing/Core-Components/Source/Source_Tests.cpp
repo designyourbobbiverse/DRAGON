@@ -25,6 +25,7 @@ void DRAGON_Test::verify_source(bool output){
     verify_source_rk2_zero();
     verify_source_rk2_gravity();
     verify_source_rk2_mass_inject();
+    verify_source_rk2_drag();
     std::cout << "Passed\n";
     
     std::cout << "- RK4 Integration: ";
@@ -32,6 +33,7 @@ void DRAGON_Test::verify_source(bool output){
     verify_source_rk4_zero();
     verify_source_rk4_gravity();
     verify_source_rk4_mass_inject();
+    verify_source_rk4_drag();
     std::cout << "Passed\n";
     
     
@@ -48,6 +50,7 @@ void DRAGON_Test::verify_source(bool output){
     std::cout << "All Source Tests Passed.\n\n";
 
 }
+
 
 
 
@@ -105,3 +108,4 @@ void DRAGON_Test::verify_source_swap_YZ(){
     Source::SourceSwap sg(&g, Source::SourceSwap::YZ);
     expect_close(sg.source_density(w).mom, g.source_density(w).mom.swappedYZ());
 }
+
