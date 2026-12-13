@@ -336,6 +336,7 @@ void verify_source_rk4_zero();
 void verify_source_rk4_gravity();
 void verify_source_rk4_mass_inject();
 void verify_source_rk4_drag();
+void verify_source_rk_dispatch();
 
 
 //MARK: Provided Source Terms

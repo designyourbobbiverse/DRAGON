@@ -196,3 +196,37 @@ void DRAGON_Test::verify_source_rk4_drag(){
         
     }
 }
+
+//MARK: Dispatch
+static bool identical(const ConservativeState& a, const ConservativeState& b){
+    bool same = a.rho == b.rho && a.E == b.E
+             && a.mom.x == b.mom.x && a.mom.y == b.mom.y && a.mom.z == b.mom.z;
+    #ifdef MHD
+    same = same && a.B.x == b.B.x && a.B.y == b.B.y && a.B.z == b.B.z;
+    #endif
+    return same;
+}
+void DRAGON_Test::verify_source_rk_dispatch(){
+    const double dt = 0.1, k = 2;
+    const Drag drag(k);
+    const PrimitiveState w0 = make_state(1.3, 0.6, -0.48, 0.64, 10);
+
+    const ConservativeState U2 = drag.rk2(dt, w0), U4 = drag.rk4(dt, w0);
+    assert(!(U2 == U4));
+
+    //The grid path goes through a sublist, so check that it follows the switch too
+    Source::SourceList list(drag);
+    const auto nonstiff = list.sublist(Source::nonstiff);
+
+    const int prev = Config::src_integration_choice;
+    
+    Config::src_integration_choice = RK2;
+    assert(identical(drag.integrate(dt, w0), U2));
+    assert(identical(nonstiff.integrate(dt, w0), U2));
+    
+    Config::src_integration_choice = RK4;
+    assert(identical(drag.integrate(dt, w0), U4));
+    assert(identical(nonstiff.integrate(dt, w0), U4));
+    
+    Config::src_integration_choice = prev;
+}

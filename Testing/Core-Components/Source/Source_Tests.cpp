@@ -27,7 +27,6 @@ void DRAGON_Test::verify_source(bool output){
     verify_source_rk2_mass_inject();
     verify_source_rk2_drag();
     std::cout << "Passed\n";
-    
     std::cout << "- RK4 Integration: ";
     verify_source_rk4_const();
     verify_source_rk4_zero();
@@ -35,7 +34,9 @@ void DRAGON_Test::verify_source(bool output){
     verify_source_rk4_mass_inject();
     verify_source_rk4_drag();
     std::cout << "Passed\n";
-    
+    std::cout << "- Integration Dispatch: ";
+    verify_source_rk_dispatch();
+    std::cout << "Passed\n";
     
    
     
