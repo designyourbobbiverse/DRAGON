@@ -19,14 +19,23 @@ using namespace Config;
 
 void DRAGON_Test::verify_source(bool output){
     std::cout << "Source Term Integration: \n";
-    std::cout << "- RK2 Constant Source: ";
+    
+    std::cout << "- RK2 Integration: ";
     verify_source_rk2_const();
     verify_source_rk2_zero();
+    verify_source_rk2_gravity();
+    verify_source_rk2_mass_inject();
     std::cout << "Passed\n";
-    std::cout << "- RK4 Constant Source: ";
+    
+    std::cout << "- RK4 Integration: ";
     verify_source_rk4_const();
     verify_source_rk4_zero();
+    verify_source_rk4_gravity();
+    verify_source_rk4_mass_inject();
     std::cout << "Passed\n";
+    
+    
+   
     
     std::cout << "- Axis Swaps: ";
     verify_source_swap_ID();
@@ -38,64 +47,6 @@ void DRAGON_Test::verify_source(bool output){
     
     std::cout << "All Source Tests Passed.\n\n";
 
-}
-
-//MARK: Helper class
-class ConstSource: public Source::SourceTerm{
-public:
-    ConservativeState S;
-    ConservativeState source_density(const PrimitiveState &w) const override { return S; }
-    ConstSource(double rho, double vx, double vy, double vz, double E){
-        S.rho = rho;
-        S.mom = {rho*vx, rho*vy, rho*vz};
-        S.E = E;
-    }
-};
-
-//MARK: RK2
-
-void DRAGON_Test::verify_source_rk2_const(){
-    for(int i=0; i<10; i++){
-        ConstSource S((rand()%2000001)*1e-3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3);
-        double dt = (rand()%2000001)*1e-3;
-        
-        PrimitiveState w = make_state((rand()%2000001)*1e-3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3);
-        
-        expect_close(S.rk2(dt, w), S.S*dt);
-    }
-}
-void DRAGON_Test::verify_source_rk2_zero(){
-    for(int i=0; i<10; i++){
-        ConstSource S((rand()%2000001)*1e-3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3);
-        PrimitiveState w = make_state((rand()%2000001)*1e-3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3);
-        
-        auto d = S.rk2(0, w);
-        assert(d.rho == 0);
-        assert(d.mom.x ==0 && d.mom.y ==0 && d.mom.z ==0);
-        assert(d.E == 0);
-    }
-}
-//MARK: RK4
-void DRAGON_Test::verify_source_rk4_const(){
-    for(int i=0; i<10; i++){
-        ConstSource S((rand()%2000001)*1e-3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3);
-        double dt = (rand()%2000001)*1e-3;
-        
-        PrimitiveState w = make_state((rand()%2000001)*1e-3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3);
-        
-        expect_close(S.rk4(dt, w), S.S*dt);
-    }
-}
-void DRAGON_Test::verify_source_rk4_zero(){
-    for(int i=0; i<10; i++){
-        ConstSource S((rand()%2000001)*1e-3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3);
-        PrimitiveState w = make_state((rand()%2000001)*1e-3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3);
-        
-        auto d = S.rk4(0, w);
-        assert(d.rho == 0);
-        assert(d.mom.x ==0 && d.mom.y ==0 && d.mom.z ==0);
-        assert(d.E == 0);
-    }
 }
 
 
