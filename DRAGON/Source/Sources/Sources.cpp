@@ -30,6 +30,7 @@ ConservativeState PowerCooling::integrate(double dt, const PrimitiveState& w0) c
     if(T < T_floor) return ConservativeState{}; //Already below floor, no cooling
     
     auto dU = SourceTerm::integrate(dt, w0);
+    //TODO: Replace with exact solution
     
     //Floor Temperature Check
     T = (w0.p + dU.E * (_gamma-1)) / w0.rho;

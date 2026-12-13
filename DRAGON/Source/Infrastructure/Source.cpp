@@ -13,6 +13,7 @@
 
 #include <stdexcept>    //For error handling
 #include <format>       //For error message formatting
+#include <iostream>     //For error message output
 
 using namespace DRAGON;
 using namespace Source;
@@ -84,17 +85,32 @@ void SourceTerm::advance(Grid3D& w, double dt) const {
 
 //MARK: Integration
 ConservativeState SourceTerm::integrate(double dt, const PrimitiveState& w0) const {
+    ConservativeState dU;
     #if SRC_SPLIT_INTEGRATION == CHOOSE_RUNTIME || defined(TESTMODE)
     switch (Config::src_integration_choice) {
-    case RK2: return rk2(dt, w0);
-    case RK4: return rk4(dt, w0);
-    default: return rk2(dt, w0);
+    case RK2: dU = rk2(dt, w0); break;
+    case RK4: dU = rk4(dt, w0); break;
+    default: dU = rk2(dt, w0);
     }
     #elif SRC_SPLIT_INTEGRATION == RK2
-    return rk2(dt, w0);
+    dU = rk2(dt, w0);
     #elif SRC_SPLIT_INTEGRATION == RK4
-    return rk4(dt, w0);
+    dU = rk4(dt, w0);
     #endif
+    
+    #ifdef SRC_INTEGRATION_PHYSICAL_SAFETY
+    if (!(w0 + dU).isPhysical()){
+        if (dt < Config::timestep_tolerance) { //Timestep has gotten so low that we aren't going anywhere
+            std::cerr<<"Source Timestep has fallen below minimum. Exiting\n";
+            exit(1);
+        }
+        PrimitiveState w = w0;
+        dU = integrate(dt/2, w);
+        w += dU;
+        dU += integrate(dt/2, w);
+    }
+    #endif
+    return dU;
 }
 ConservativeState SourceTerm::rk2(double dt, const PrimitiveState& w0) const {
     ConservativeState k1 = source_density(w0);//, t0);

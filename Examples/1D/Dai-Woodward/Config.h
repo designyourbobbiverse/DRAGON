@@ -106,6 +106,9 @@ constexpr double timestep_tolerance = 1e-14; //Timesteps smaller than this are t
     #define RK4 1
 #define SRC_SPLIT_INTEGRATION RK2
 
+#define SRC_INTEGRATION_PHYSICAL_SAFETY //Checks physicality of each source update. If unphysical, tries again with half timesteps
+
+
 //MARK: Performance
 
 //Helps the Root level grid decide how many children to split into.
