@@ -40,6 +40,7 @@ void DRAGON_Test::verify_sources(bool output){
     verify_source_power_cool_constructor();
     verify_source_power_cool();
     verify_source_power_cool_floor();
+    verify_source_power_cool_analytic();
     std::cout << "Passed\n";
     std::cout << "All Source Term Tests Passed.\n\n";
 }
@@ -305,7 +306,6 @@ void DRAGON_Test::verify_source_power_cool_constructor(){
 
 void DRAGON_Test::verify_source_power_cool_floor(){
     PrimitiveState w;
-    ConservativeState zero{};
     for(int i=0; i<10; i++){
         w.rho = (rand()%1000001)*1e-3;
         w.v = {(rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3};
@@ -339,5 +339,53 @@ void DRAGON_Test::verify_source_power_cool_floor(){
             }
         }
     }
-    
+}
+
+void DRAGON_Test::verify_source_power_cool_analytic() {
+    PrimitiveState w;
+    for(int i=0; i<10; i++){
+        w.rho = (rand()%1000001)*1e-3;
+        w.v = {(rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3};
+        w.p = (rand()%1000001)*1e-3;
+        
+        for(double alpha = -1; alpha <=2; alpha += 0.5){
+            for(int j=0; j<100; j++){
+                double lambda0 = (rand()%1000001)*1e-12, dt = (rand()%1000001)*1e-6;
+                double T0 = (w.p / w.rho) * pow(10, ((rand()%21)*0.1 - 1));
+                double Tf = (w.p / w.rho) * pow(10, ((rand()%100)*0.01 - 1));
+                Source::PowerCooling s(lambda0, alpha, T0);
+                Source::PowerCooling s2(lambda0, alpha, T0, Tf);
+
+                
+                double tau = T0 / ((_gamma-1) * w.rho * lambda0);
+                double expected;
+                if (alpha == 1) {
+                    expected = (w.p/w.rho) * std::exp(-dt / tau);
+                } else {
+                    double _T = std::pow(w.p/(w.rho*T0), 1-alpha) + (alpha-1) * dt/tau;
+                    expected = _T <= 0 ? 0.0 : T0 * std::pow(_T, 1/(1-alpha));
+                }
+                if (alpha >= 1) assert(expected > 0);
+                
+                PrimitiveState w2 = w;
+                w2 += s.integrate(dt, w);
+                assert(approx(w2.p/w2.rho, expected));
+                assert(w2.rho == w.rho);
+                assert(w2.v == w.v);
+                assert(w2.B == w.B);
+                
+                //Floor Interaction
+                PrimitiveState wf = w;
+                wf += s2.integrate(dt, w);
+                if(Tf < expected){ //If above floor, independent of floor
+                    assert(wf.p/wf.rho == w2.p/w2.rho);
+                } else { //If should be at/below floor, hits floor to within tolerance
+                    assert(approx(wf.p/wf.rho, Tf));
+                }
+                assert(w2.rho == w.rho);
+                assert(w2.v == w.v);
+                assert(w2.B == w.B);
+            }
+        }
+    }
 }
