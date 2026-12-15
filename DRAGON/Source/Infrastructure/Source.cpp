@@ -100,10 +100,8 @@ ConservativeState SourceTerm::integrate(double dt, const PrimitiveState& w0) con
     
     #ifdef SRC_INTEGRATION_PHYSICAL_SAFETY
     if (!(w0 + dU).isPhysical()){
-        if (dt < Config::timestep_tolerance) { //Timestep has gotten so low that we aren't going anywhere
-            std::cerr<<"Source Timestep has fallen below minimum. Exiting\n";
-            exit(1);
-        }
+        if (dt < Config::timestep_tolerance)  throw std::runtime_error("Source Timestep below minimum");
+
         PrimitiveState w = w0;
         dU = integrate(dt/2, w);
         w += dU;
