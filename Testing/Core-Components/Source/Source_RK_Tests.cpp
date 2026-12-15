@@ -127,7 +127,7 @@ void DRAGON_Test::verify_source_rk4_mass_inject(){
     PrimitiveState w0 = make_state(1, 2, 3, 4, 5);
     PrimitiveState w = w0 + PropMass(alpha).rk4(dt, w0);
     expect_close(w.v, w0.v);
-    assert(approx(w.p/w.rho, w0.p/w0.rho));
+    assert(approx(w.p/w.rho, w0.p/w0.rho, 1e-14));
     assert(approx(order4(alpha*dt), w.rho));
 }
 
