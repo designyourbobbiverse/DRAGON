@@ -345,11 +345,12 @@ void verify_source_timestep_halving_nested();
 void verify_sources(bool output = true);
 void verify_source_energy();
 void verify_source_force();
-void verify_source_force_rest();
+    void verify_source_force_rest();
 void verify_source_mass();
-void verify_source_mass_overrides();
+    void verify_source_mass_overrides();
 void verify_source_uniform_gravity();
 void verify_source_power_cool();
+    void verify_source_power_cool_constructor();
 
 
 

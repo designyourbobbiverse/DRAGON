@@ -36,6 +36,7 @@ void DRAGON_Test::verify_sources(bool output){
     verify_source_uniform_gravity();
     std::cout << "Passed\n";
     std::cout << "- Power-Law Cooling: ";
+    verify_source_power_cool_constructor();
     verify_source_power_cool();
     std::cout << "Passed\n";
     std::cout << "All Source Term Tests Passed.\n\n";
@@ -236,7 +237,7 @@ void DRAGON_Test::verify_source_power_cool(){
         double alpha = (rand()%2001)*0.01 - 10;
 
         auto s = Source::PowerCooling(lambda0, alpha, T0);
-        
+        assert(s.isStiff());
         
         for(int j=0; j<10; j++){
             w.rho = (rand()%1000001)*1e-3;
@@ -260,6 +261,25 @@ void DRAGON_Test::verify_source_power_cool(){
             auto S2 = s.source_density(w);
             expect_close(S, S2);
             #endif
+        }
+    }
+}
+
+void DRAGON_Test::verify_source_power_cool_constructor(){
+    for(int i=0; i<100; i++){
+        double lambda0 = (rand()%2000001)*1e-3-1e3;
+        double T0 = (rand()%2000001)*1e-3-1e3;
+        double alpha = (rand()%2001)*0.01 - 10;
+        double Tf = (rand()%2000001)*1e-3-1e3;
+
+        try{
+            auto s = Source::PowerCooling(0, alpha, T0); //Zero cooling must be allowed
+            auto s1 = Source::PowerCooling(lambda0, alpha, T0);
+            auto s2 = Source::PowerCooling(lambda0, alpha, T0, Tf);
+
+            assert(lambda0 >= 0 && T0 > 0 && Tf >= 0); //If any of those are false, the constructor must throw
+        } catch(...){
+            assert(lambda0 < 0 || T0 <= 0 || Tf < 0);
         }
     }
 }
