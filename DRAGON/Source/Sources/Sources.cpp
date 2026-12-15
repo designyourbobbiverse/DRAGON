@@ -46,7 +46,7 @@ ConservativeState PowerCooling::integrate(double dt, const PrimitiveState& w0) c
         else T2 = T_floor;
     }
     
-    dU.E = w0.rho * (T2-T1) / (_gamma-1);
+    dU.E = w0.rho * std::min(T2-T1, 0.0) / (_gamma-1);
     
     return dU;
 }

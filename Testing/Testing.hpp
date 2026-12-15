@@ -351,6 +351,7 @@ void verify_source_mass();
 void verify_source_uniform_gravity();
 void verify_source_power_cool();
     void verify_source_power_cool_constructor();
+    void verify_source_power_cool_floor();
 
 
 

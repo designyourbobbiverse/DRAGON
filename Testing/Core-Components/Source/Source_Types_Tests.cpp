@@ -14,7 +14,8 @@
 #include <iostream> //For std::cout
 
 #include "Constants.h"  //For _gamma
-#include <cmath>        //For pow
+#include <cmath>        //For pow, log
+#include <algorithm>    //For max
 
 using namespace DRAGON_Test;
 using namespace Config;
@@ -38,6 +39,7 @@ void DRAGON_Test::verify_sources(bool output){
     std::cout << "- Power-Law Cooling: ";
     verify_source_power_cool_constructor();
     verify_source_power_cool();
+    verify_source_power_cool_floor();
     std::cout << "Passed\n";
     std::cout << "All Source Term Tests Passed.\n\n";
 }
@@ -231,23 +233,23 @@ void DRAGON_Test::verify_source_uniform_gravity(){
 //MARK: Power Law Cooling
 void DRAGON_Test::verify_source_power_cool(){
     PrimitiveState w;
-    for(int i=0; i<100; i++){
-        double lambda0 = (rand()%1000001)*1e-3;
-        double T0 = (rand()%1000001)*1e-3;
-        double alpha = (rand()%2001)*0.01 - 10;
-
-        auto s = Source::PowerCooling(lambda0, alpha, T0);
-        assert(s.isStiff());
+    for(int j=0; j<10; j++){
+        w.rho = (rand()%1000001)*1e-3;
+        w.v = {(rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3};
+        w.p = (rand()%1000001)*1e-3;
+        #ifdef MHD
+        w.B = {(rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3};
+        #endif
         
-        for(int j=0; j<10; j++){
-            w.rho = (rand()%1000001)*1e-3;
-            w.v = {(rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3};
-            w.p = (rand()%1000001)*1e-3;
-            #ifdef MHD
-            w.B = {(rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3};
-            #endif
-            double expected = - w.rho*w.rho * lambda0 * std::pow((w.p / w.rho)/T0, alpha);
+        for(int i=0; i<100; i++){
+            double lambda0 = (rand()%1000001)*1e-3;
+            double T0 = (rand()%1000001)*1e-3;
+            double alpha = (rand()%2001)*0.01 - 10;
 
+            auto s = Source::PowerCooling(lambda0, alpha, T0);
+            assert(s.isStiff());
+        
+            double expected = - w.rho*w.rho * lambda0 * std::pow((w.p / w.rho)/T0, alpha);
             auto S = s.source_density(w);
             assert(approx(S.E,expected));
             
@@ -257,8 +259,8 @@ void DRAGON_Test::verify_source_power_cool(){
             //MHD Independence
             #ifdef MHD
             assert(S.B.x == 0 && S.B.y == 0 && S.B.z == 0);
-            w.B = {0,0,0};
-            auto S2 = s.source_density(w);
+            auto w0 = w; w0.B = {0,0,0};
+            auto S2 = s.source_density(w0);
             expect_close(S, S2);
             #endif
         }
@@ -274,12 +276,68 @@ void DRAGON_Test::verify_source_power_cool_constructor(){
 
         try{
             auto s = Source::PowerCooling(0, alpha, T0); //Zero cooling must be allowed
+            assert(T0 > 0); //Instructor must throw if this is false
+            assert(s.lambda0 == 0);
+            assert(s.alpha == alpha);
+            assert(s.T0 == T0);
+            assert(s.T_floor == 0);
+            
             auto s1 = Source::PowerCooling(lambda0, alpha, T0);
+            assert(lambda0 >= 0); //Instructor must throw if this is false
+            assert(s1.lambda0 == lambda0);
+            assert(s1.alpha == alpha);
+            assert(s1.T0 == T0);
+            assert(s1.T_floor == 0);
+            
             auto s2 = Source::PowerCooling(lambda0, alpha, T0, Tf);
+            assert(Tf >= 0); //Instructor must throw if this is false
+            assert(s2.lambda0 == lambda0);
+            assert(s2.alpha == alpha);
+            assert(s2.T0 == T0);
+            assert(s2.T_floor == Tf);
 
-            assert(lambda0 >= 0 && T0 > 0 && Tf >= 0); //If any of those are false, the constructor must throw
         } catch(...){
             assert(lambda0 < 0 || T0 <= 0 || Tf < 0);
         }
     }
+}
+
+
+void DRAGON_Test::verify_source_power_cool_floor(){
+    PrimitiveState w;
+    ConservativeState zero{};
+    for(int i=0; i<10; i++){
+        w.rho = (rand()%1000001)*1e-3;
+        w.v = {(rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3, (rand()%2000001)*1e-3 - 1e3};
+        w.p = (rand()%1000001)*1e-3;
+       
+        for(int j=0; j<100; j++){
+            double lambda0 = (rand()%1000001)*1e-3;
+            double T0 = (rand()%1000001)*1e-3;
+            double Tf = (w.p / w.rho) * pow(10, ((rand()%21)*0.1 - 1));
+            double alpha = (rand()%1001)*0.01 - 5;  //Really large alpha can cause cooling to stall away from T0
+
+            auto s = Source::PowerCooling(lambda0, alpha, T0, Tf);
+            assert(s.isStiff());
+           
+            if (w.p / w.rho <= Tf) {
+                assert(s.integrate(1.0, w).E == 0);
+            } else {
+                assert(s.integrate(1.0, w).E < 0);
+                
+                //Calculate time needed to hit floor
+                double dt = T0 / ((_gamma-1) * w.rho * lambda0);
+                if (std::abs(alpha-1) < 1e-8) {
+                    dt *= -log(Tf * w.rho / w.p);
+                } else {
+                    dt *= (std::pow(Tf / T0, 1-alpha) - std::pow(w.p/(w.rho*T0), 1-alpha))/(alpha-1);
+                }
+                
+                auto wf = w;
+                wf += s.integrate(1.2*dt, w); //Overshoot the floor
+                assert(approx(wf.p/wf.rho, Tf, 1e-14)); //Clamp to floor
+            }
+        }
+    }
+    
 }

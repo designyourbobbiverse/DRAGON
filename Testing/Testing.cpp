@@ -8,6 +8,7 @@
 #include <iostream>
 #include <chrono>
 #include <cmath>
+#include <random>
 
 using namespace DRAGON_Test;
 using namespace DRAGON;
