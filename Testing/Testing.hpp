@@ -337,6 +337,8 @@ void verify_source_rk4_gravity();
 void verify_source_rk4_mass_inject();
 void verify_source_rk4_drag();
 void verify_source_rk_dispatch();
+void verify_source_timestep_halving_once();
+void verify_source_timestep_halving_nested();
 
 
 //MARK: Provided Source Terms

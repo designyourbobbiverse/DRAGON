@@ -37,6 +37,11 @@ void DRAGON_Test::verify_source(bool output){
     std::cout << "- Integration Dispatch: ";
     verify_source_rk_dispatch();
     std::cout << "Passed\n";
+    std::cout << "- Timestep Halving Fallback: ";
+    verify_source_timestep_halving_once();
+    verify_source_timestep_halving_nested();
+    std::cout << "Passed\n";
+    
     
    
     

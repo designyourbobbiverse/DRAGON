@@ -230,3 +230,80 @@ void DRAGON_Test::verify_source_rk_dispatch(){
     
     Config::src_integration_choice = prev;
 }
+
+//MARK: Timestep Halving
+class SqrtDrain : public Source::EnergySource {
+public:
+    double c;
+    mutable int calls = 0;   //One per energy() call, i.e. one per RK stage
+    SqrtDrain(double c_): c(c_) {}
+
+    double energy(const PrimitiveState& w) const override {
+        calls++;
+        return -c * std::sqrt(w.p);
+    }
+    double t_star(double p0) const { return 2.0 * std::sqrt(p0) / ((_gamma - 1) * c); }
+};
+
+void DRAGON_Test::verify_source_timestep_halving_once(){
+    const SqrtDrain drain(1.0);
+    const PrimitiveState w0 = make_state(1, 0, 0, 0, 1);
+    const double dt = 0.6 * drain.t_star(w0.p);   //1.8: full step fails, both halves succeed
+
+    const int prev = Config::src_integration_choice;
+    Config::src_integration_choice = RK2;
+
+    assert(!(w0 + drain.rk2(dt, w0)).isPhysical()); //Confirm that the unhalved result is a failure
+    
+    #ifdef SRC_INTEGRATION_PHYSICAL_SAFETY
+        PrimitiveState w = w0;
+        const ConservativeState dU1 = drain.rk2(dt/2, w);
+        w += dU1;
+        assert(w.isPhysical());
+        const ConservativeState dU2 = drain.rk2(dt/2, w);
+        w += dU2;
+        assert(w.isPhysical());
+        ConservativeState expected = dU1 + dU2;
+
+        drain.calls = 0;
+        expect_close(drain.integrate(dt, w0), expected);
+        assert(drain.calls == 6);   //Failed full step, then two halves; each RK2 calls src twice
+    #else
+        assert(!(w0 + drain.integrate(dt, w0)).isPhysical());
+    #endif
+
+    Config::src_integration_choice = prev; //Be a good citizen
+}
+void DRAGON_Test::verify_source_timestep_halving_nested(){
+    const SqrtDrain drain(1.0);
+    const PrimitiveState w0 = make_state(1, 0, 0, 0, 1);
+    const double dt = 0.75 * drain.t_star(w0.p);  //2.25: the second half fails again and splits into quarters
+    
+    const int prev = Config::src_integration_choice;
+    Config::src_integration_choice = RK2;
+
+    assert(!(w0 + drain.rk2(dt, w0)).isPhysical()); //Confirm that the unhalved result is a failure
+    
+    #ifdef SRC_INTEGRATION_PHYSICAL_SAFETY
+        PrimitiveState w = w0;
+        const ConservativeState dU1 = drain.rk2(dt/2, w);
+        w += dU1;
+        assert(w.isPhysical());
+        assert(!(w+drain.rk2(dt/2, w)).isPhysical()); //Needs to split again on the second substep
+        const ConservativeState dU2 = drain.rk2(dt/4, w);
+        w += dU2;
+        assert(w.isPhysical());
+        const ConservativeState dU3 = drain.rk2(dt/4, w);
+        w += dU3;
+        assert(w.isPhysical());
+        ConservativeState expected = dU1 + dU2 + dU3;
+
+        drain.calls = 0;
+        expect_close(drain.integrate(dt, w0), expected);
+        assert(drain.calls == 10);   //Failed full, first half, failed second half, two quarters; each RK2 calls src twice
+    #else
+        assert(!(w0 + drain.integrate(dt, w0)).isPhysical());
+    #endif
+
+    Config::src_integration_choice = prev; //Be a good citizen
+}

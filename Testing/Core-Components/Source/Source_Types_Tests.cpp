@@ -231,7 +231,7 @@ void DRAGON_Test::verify_source_uniform_gravity(){
 void DRAGON_Test::verify_source_power_cool(){
     PrimitiveState w;
     for(int i=0; i<100; i++){
-        double lambda0 = (rand()%1000001)*1e-3 - 1e3;
+        double lambda0 = (rand()%1000001)*1e-3;
         double T0 = (rand()%1000001)*1e-3;
         double alpha = (rand()%2001)*0.01 - 10;
 
