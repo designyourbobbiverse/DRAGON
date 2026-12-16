@@ -339,6 +339,14 @@ void verify_source_rk4_drag();
 void verify_source_rk_dispatch();
 void verify_source_timestep_halving_once();
 void verify_source_timestep_halving_nested();
+//Source Lists
+void verify_source_list_constructor();
+void verify_source_list_operators();
+void verify_source_sublist_split();
+void verify_source_sublist_order();
+void verify_source_sublist_constsrc();
+void verify_source_sublist_sequential();
+void verify_source_sublist_live();
 
 
 //MARK: Provided Source Terms

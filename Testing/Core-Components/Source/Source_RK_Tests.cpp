@@ -11,6 +11,7 @@
 
 
 #include "Config.h"
+#include "src_helpers.hpp"
 #include <cstdlib>      //For rand
 #include <cmath>        //For pow
 #include "Constants.h"  //For _gamma
@@ -25,16 +26,6 @@ double order4(double h) { return 1 + h + h*h/2 + h*h*h/6 + h*h*h*h/24; }
 
 
 //MARK: Constant Source
-class ConstSource: public Source::SourceTerm{
-public:
-    ConservativeState S;
-    ConservativeState source_density(const PrimitiveState &w) const override { return S; }
-    ConstSource(double rho, double vx, double vy, double vz, double E){
-        S.rho = rho;
-        S.mom = {rho*vx, rho*vy, rho*vz};
-        S.E = E;
-    }
-};
 void DRAGON_Test::verify_source_rk2_const(){
     for(int i=0; i<10; i++){
         ConstSource S((rand()%2000001)*1e-3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3-1e3, (rand()%2000001)*1e-3);
@@ -141,7 +132,6 @@ public:
     vec3 force(const PrimitiveState& w) const override { return -k * w.rho * w.v; }
 };
 
-
 void DRAGON_Test::verify_source_rk2_drag(){
     const double dt = 0.1, k = 2;
     const double R = order2(-k*dt), D = std::pow(k*dt,4) / 8;
@@ -198,14 +188,6 @@ void DRAGON_Test::verify_source_rk4_drag(){
 }
 
 //MARK: Dispatch
-static bool identical(const ConservativeState& a, const ConservativeState& b){
-    bool same = a.rho == b.rho && a.E == b.E
-             && a.mom.x == b.mom.x && a.mom.y == b.mom.y && a.mom.z == b.mom.z;
-    #ifdef MHD
-    same = same && a.B.x == b.B.x && a.B.y == b.B.y && a.B.z == b.B.z;
-    #endif
-    return same;
-}
 void DRAGON_Test::verify_source_rk_dispatch(){
     const double dt = 0.1, k = 2;
     const Drag drag(k);

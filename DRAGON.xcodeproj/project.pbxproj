@@ -143,6 +143,13 @@
 				HDF5_Attrs.hpp,
 			);
 		};
+		F7CC743230D1F1640025AE79 /* Exceptions for "Testing" folder in "Compile Sources" phase from "DRAGON_TESTS" target */ = {
+			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
+			buildPhase = F77A71582FB415A5006C2776 /* Sources */;
+			membershipExceptions = (
+				"Core-Components/Source/src_helpers.hpp",
+			);
+		};
 /* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -186,6 +193,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				F790CF822FC9F8D90094987D /* Exceptions for "Testing" folder in "DRAGON_TESTS" target */,
+				F7CC743230D1F1640025AE79 /* Exceptions for "Testing" folder in "Compile Sources" phase from "DRAGON_TESTS" target */,
 			);
 			path = Testing;
 			sourceTree = "<group>";
